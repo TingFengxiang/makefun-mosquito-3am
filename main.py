@@ -1,21 +1,33 @@
-"""One-line entry: the mosquito that found you at 3 a.m.
+"""Write the mosquito's 3 a.m. confession and echo it to stdout."""
 
-Writes the judged line to /output/entry.txt.
-"""
-import os
+from pathlib import Path
 
-SCENE = "3 a.m. by the bedroom fan: "
-CONFESSION = "I bit behind your left ear, the spot both your hands keep missing."
-LINE = SCENE + CONFESSION
+OUTPUT_DIR = Path("/output")
+ENTRY_FILENAME = "entry.txt"
+
+TIME_OF_NIGHT = "3 a.m."
+LOCATION = "by the bedroom fan"
+BITE = "I bit behind your left ear"
+PUNCHLINE = "the spot both your hands keep missing"
 
 
-def emit_entry() -> None:
-    """Write LINE to the judged sink and echo it."""
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as sink:
-        sink.write(LINE + "\n")
-    print(LINE)
+def compose_line() -> str:
+    """Join the setup and punchline without a trailing newline."""
+    return f"{TIME_OF_NIGHT} {LOCATION}: {BITE}, {PUNCHLINE}."
+
+
+def overwrite_entry(directory: Path, line: str) -> None:
+    """Create the output directory if needed and write one complete line."""
+    directory.mkdir(parents=True, exist_ok=True)
+    entry_path = directory / ENTRY_FILENAME
+    entry_path.write_text(line + "\n", encoding="utf-8")
+
+
+def main() -> None:
+    line = compose_line()
+    overwrite_entry(OUTPUT_DIR, line)
+    print(line)
 
 
 if __name__ == "__main__":
-    emit_entry()
+    main()
